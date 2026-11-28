@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiero! · Anotador de truco</title>
+<meta name="description" content="Anotador de puntos para tus partidas de truco.">
+<meta name="theme-color" content="#E7EFE3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiero!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Fraunces:opsz,wght@9..144,800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/home.css">
+<link rel="stylesheet" href="styles/page.css">
+<link rel="stylesheet" href="styles/setup.css">
+<link rel="stylesheet" href="styles/values.css">
+<link rel="stylesheet" href="styles/senas.css">
+<link rel="stylesheet" href="styles/game.css">
+<link rel="stylesheet" href="styles/dialogs.css">
+</head>
+<body>
+
+<!-- veta de la madera -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="veta" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.18" numOctaves="4" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0 0.01  2.4 0 0 0 -0.8"/>
+    </filter>
+  </defs>
+</svg>
+
+<main id="app">
+
+  <!-- ============ INICIO ============ -->
+  <section id="screen-home" class="screen home" data-title="Quiero! · Anotador de truco" aria-labelledby="home-title">
+    <svg class="pattern" aria-hidden="true">
+      <defs>
+        <pattern id="cuadros" width="104" height="104" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <path d="M26 26H78M78 26V78M78 78H26M26 78V26M26 78L78 26" fill="none" stroke="#1F4D3A" stroke-opacity=".07" stroke-width="5" stroke-linecap="round"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#cuadros)"/>
+    </svg>
+    <div class="home-inner">
+      <div class="home-top">
+        <div class="logo" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="#F6FAF3" stroke-width="5" stroke-linecap="round"><path d="M8 8H44M44 8V44M44 44H8M8 44V8M8 44L44 8"/></svg>
+        </div>
+        <h1 id="home-title" tabindex="-1">Quiero!</h1>
+        <p>Anotá los puntos de tus partidas de truco, sin lápiz ni fósforos.</p>
+      </div>
+      <div class="grow"></div>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="#nueva">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva partida
+        </a>
+        <a id="btn-continue" class="btn btn-continue" href="#partida" hidden>
+          <span class="cont-text">
+            <span class="cont-title">Continuar partida</span>
+            <span class="cont-sub" id="continue-sub"></span>
+          </span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        </a>
+        <a class="btn btn-tonal" href="#valores">
+          Valores · cartas y tantos
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-tonal" href="#senas">
+          Señas
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NUEVA PARTIDA ============ -->
+  <section id="screen-setup" class="screen page-screen" data-title="Nueva partida · Quiero!" aria-labelledby="setup-title">
+    <div class="page">
+      <button type="button" class="back" data-back aria-label="Volver">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 class="display" id="setup-title" tabindex="-1">Nueva partida</h1>
+
+      <div class="sections">
+        <section class="block">
+          <h2 class="eyebrow">¿Quiénes juegan?</h2>
+          <div class="field">
+            <label for="name-0">Equipo 1</label>
+            <input id="name-0" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nosotros">
+          </div>
+          <div class="field">
+            <label for="name-1">Equipo 2</label>
+            <input id="name-1" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ellos">
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow" id="limit-label">¿A cuántos puntos?</h2>
+          <div class="seg" role="group" aria-labelledby="limit-label">
+            <button type="button" data-limit="15" aria-pressed="false">15 puntos</button>
+            <button type="button" data-limit="30" aria-pressed="true">30 puntos</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="eyebrow" id="theme-label">Tema del anotador</h2>
+          <div class="themes" role="group" aria-labelledby="theme-label">
+            <button type="button" class="theme-card" data-theme-pick="papel" aria-pressed="true">
+              <div class="preview" data-theme="papel"><svg width="64" height="64" viewBox="0 0 85 85" id="prev-papel" aria-hidden="true"></svg></div>
+              <span class="theme-text"><span class="theme-name">Hoja rayada</span><span class="theme-sub">Lápiz grueso</span></span>
+              <span class="check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="madera" aria-pressed="false">
+              <div class="preview" data-theme="madera"><svg width="64" height="64" viewBox="0 0 85 85" id="prev-madera" aria-hidden="true"></svg></div>
+              <span class="theme-text"><span class="theme-name">Madera</span><span class="theme-sub">Fósforos</span></span>
+              <span class="check" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="grow"></div>
+      <button type="button" class="btn btn-primary" id="btn-start">
+        Empezar partida
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PARTIDA ============ -->
+  <section id="screen-game" class="screen game" data-theme="papel" data-title="Partida · Quiero!" aria-labelledby="game-title">
+    <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#veta)" opacity=".6"/></svg>
+    <div class="g-shade" aria-hidden="true"></div>
+    <div class="g-divider" aria-hidden="true"></div>
+    <div class="g-wrap">
+      <h1 id="game-title" class="sr-only" tabindex="-1">Partida de truco</h1>
+      <header class="g-top">
+        <button type="button" class="icon-btn" data-back aria-label="Volver al inicio">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="chip" id="g-limit" aria-haspopup="dialog">
+          <span id="g-limit-text">A 30 puntos</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-menu" aria-label="Opciones de la partida" aria-haspopup="dialog">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+      </header>
+
+      <div class="g-cols">
+        <div class="g-col" data-team="0">
+          <div class="g-head">
+            <div class="g-name"></div>
+            <div class="g-sub"><span class="g-score"></span><span class="pill"></span></div>
+          </div>
+          <div class="g-body">
+            <div class="g-ctrl">
+              <button type="button" class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="minus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            </div>
+            <svg class="marks" viewBox="0 0 110 545" role="img"></svg>
+          </div>
+        </div>
+        <div class="g-col" data-team="1">
+          <div class="g-head">
+            <div class="g-name"></div>
+            <div class="g-sub"><span class="g-score"></span><span class="pill"></span></div>
+          </div>
+          <div class="g-body">
+            <div class="g-ctrl">
+              <button type="button" class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="minus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            </div>
+            <svg class="marks" viewBox="0 0 110 545" role="img"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALORES ============ -->
+  <section id="screen-values" class="screen page-screen" data-title="Valores · Quiero!" aria-labelledby="values-title">
+    <div class="page">
+      <div class="page-head">
+        <button type="button" class="back" data-back aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 class="display sm" id="values-title" tabindex="-1">Valores</h1>
+      </div>
+      <div class="seg sm" role="tablist" aria-label="Tipo de valores">
+        <button type="button" role="tab" id="tab-cartas" aria-controls="panel-cartas" aria-selected="true" data-tab="cartas">Cartas</button>
+        <button type="button" role="tab" id="tab-tantos" aria-controls="panel-tantos" aria-selected="false" data-tab="tantos">Tantos</button>
+      </div>
+
+      <div id="panel-cartas" role="tabpanel" aria-labelledby="tab-cartas">
+        <p class="hint">De la carta más fuerte a la más débil</p>
+        <div class="cards-list" id="cards-list"></div>
+      </div>
+
+      <div id="panel-tantos" role="tabpanel" aria-labelledby="tab-tantos" hidden>
+        <div class="stack">
+          <section class="panel">
+            <div class="tbl-head"><h2 class="eyebrow">Envido</h2><span>Quiero</span><span>No quiero</span></div>
+            <div id="tbl-envido"></div>
+            <p class="note"><b>Falta</b> = lo que le falta al rival para ganar.</p>
+          </section>
+          <section class="panel">
+            <div class="tbl-head"><h2 class="eyebrow">Truco</h2><span>Quiero</span><span>No quiero</span></div>
+            <div id="tbl-truco"></div>
+          </section>
+          <section class="panel">
+            <h2 class="eyebrow">Cómo se cuentan los tantos</h2>
+            <p class="body">Dos cartas del mismo palo: <b>20 + la suma de las dos</b>. Las figuras (10, 11 y 12) valen 0.</p>
+            <p class="body">Sin dos del mismo palo: vale la carta más alta.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SEÑAS ============ -->
+  <section id="screen-senas" class="screen page-screen" data-title="Señas · Quiero!" aria-labelledby="senas-title">
+    <div class="page">
+      <div class="page-head">
+        <button type="button" class="back" data-back aria-label="Volver">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 class="display sm" id="senas-title" tabindex="-1">Señas</h1>
+      </div>
+      <p class="hint">Se hacen con la cara, mirando a tu compañero.</p>
+      <div class="cards-list" id="senas-list"></div>
+      <h2 class="eyebrow sub-eyebrow">Otras señas</h2>
+      <div class="cards-list" id="senas-otras"></div>
+      <p class="note">No son oficiales: cada mesa tiene sus variantes. Acordalas con tu compañero antes de jugar.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ DIÁLOGOS ============ -->
+
+<dialog id="dlg-menu" class="sheet" aria-label="Opciones de la partida">
+  <div class="grab"></div>
+  <h2 class="eyebrow">Opciones</h2>
+  <button type="button" class="opt" data-act="values">
+    <span class="opt-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></span>
+    <span class="opt-text"><span class="opt-title">Valores de cartas y tantos</span><span class="opt-sub">Consultalos sin salir de la partida</span></span>
+    <svg class="opt-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <button type="button" class="opt" data-act="reset">
+    <span class="opt-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg></span>
+    <span class="opt-text"><span class="opt-title">Reiniciar partida</span><span class="opt-sub">Vuelve a 0 con los mismos nombres</span></span>
+  </button>
+  <button type="button" class="opt" data-act="new">
+    <span class="opt-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="opt-text"><span class="opt-title">Nueva partida</span><span class="opt-sub">Cambiar nombres, puntos o tema</span></span>
+    <svg class="opt-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</dialog>
+
+<dialog id="dlg-limit" class="modal" aria-labelledby="limit-title">
+  <h2 class="dlg-title" id="limit-title">¿A cuántos puntos?</h2>
+  <p class="dlg-text" id="limit-note" aria-live="polite"></p>
+  <div class="seg" role="group" aria-label="Puntos de la partida">
+    <button type="button" data-set-limit="15" aria-pressed="false">15</button>
+    <button type="button" data-set-limit="30" aria-pressed="true">30</button>
+  </div>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-outline" data-close>Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-reset" class="modal" aria-labelledby="reset-title">
+  <div class="dlg-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg></div>
+  <h2 class="dlg-title" id="reset-title">¿Reiniciar la partida?</h2>
+  <p class="dlg-text">Los puntos de los dos equipos vuelven a 0. Los nombres y las partidas ganadas se mantienen.</p>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-danger" id="reset-yes">Sí, reiniciar</button>
+    <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-new" class="modal" aria-labelledby="new-title">
+  <div class="dlg-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+  <h2 class="dlg-title" id="new-title">¿Empezar una nueva partida?</h2>
+  <p class="dlg-text">Se borra la partida guardada, con sus puntos y sus partidas ganadas. No se puede recuperar.</p>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-danger" id="new-yes">Sí, empezar nueva</button>
+    <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-win" class="modal" aria-labelledby="win-title">
+  <div class="dlg-ico big"><svg width="48" height="48" viewBox="0 0 52 52" fill="none" stroke="#F6FAF3" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M8 8H44M44 8V44M44 44H8M8 44V8M8 44L44 8"/></svg></div>
+  <h2 class="dlg-title xl" id="win-title">¡Felicitaciones!</h2>
+  <div class="win-eyebrow">Ganó la partida</div>
+  <div class="win-name" id="win-name"></div>
+  <div class="win-score" id="win-score"></div>
+  <div class="win-stats">
+    <div><span class="ws-name" id="ws-name-0"></span><span class="ws-num" id="ws-num-0"></span></div>
+    <div class="ws-sep"></div>
+    <div><span class="ws-name" id="ws-name-1"></span><span class="ws-num" id="ws-num-1"></span></div>
+  </div>
+  <div class="win-cap">Partidas ganadas</div>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-primary" id="win-rematch">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
+      Revancha
+    </button>
+    <button type="button" class="btn btn-outline" id="win-new">Nueva partida</button>
+  </div>
+</dialog>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

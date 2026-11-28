@@ -1,0 +1,17 @@
+/* Colores y tipografías */
+:root {
+  --green: #1F4D3A;
+  --green-text: #3F5A4C;
+  --bg: #E7EFE3;
+  --card: #F7FAF4;
+  --line: #DCE8D6;
+  --tonal: #E3EDDE;
+  --seg: #D5E3CF;
+  --cream: #F6FAF3;
+  --ink: #14281F;
+  --brick: #9B2C1F;
+  --field-line: #6F8F7D;
+  --card-line: #B9CDB1;
+  --font-ui: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+}

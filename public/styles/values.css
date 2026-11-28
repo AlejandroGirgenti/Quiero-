@@ -1,0 +1,17 @@
+/* Valores */
+.card-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px 6px 8px; background: var(--card); border-radius: 14px; }
+.card-n { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; font-weight: 700; }
+.card-n.t0 { background: #1F4D3A; color: #F6FAF3; }
+.card-n.t1 { background: #3F6E56; color: #F6FAF3; }
+.card-n.t2 { background: #D5E3CF; color: #1F4D3A; }
+.card-name { font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.card-note { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--green-text); }
+.tbl-head { display: flex; align-items: center; padding-bottom: 4px; }
+.tbl-head .eyebrow { flex-grow: 1; }
+.tbl-head span:not(.eyebrow) { width: 64px; text-align: center; font-size: 13px; color: var(--green-text); }
+.tbl-row { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border-top: 1.5px solid var(--line); }
+.tbl-row .j { flex-grow: 1; padding-right: 8px; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.tbl-row .q, .tbl-row .n { width: 64px; text-align: center; font-weight: 700; }
+.tbl-row .q { color: var(--green); font-size: 22px; }
+.tbl-row .q.falta { font-size: 16px; }
+.tbl-row .n { color: var(--green-text); font-size: 22px; }

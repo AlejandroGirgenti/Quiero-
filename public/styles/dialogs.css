@@ -1,0 +1,47 @@
+/* ===== diálogos ===== */
+dialog { color: var(--ink); font-family: var(--font-ui); }
+dialog::backdrop { background: rgba(18, 38, 29, .65); }
+
+dialog.modal {
+  width: calc(100% - 48px); max-width: 340px; padding: 28px 24px 24px; border: 0; border-radius: 28px; background: var(--card);
+  text-align: center;
+}
+dialog.modal[open] { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dlg-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--tonal); color: var(--green); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.dlg-ico.big { width: 84px; height: 84px; background: var(--green); margin-bottom: 8px; }
+.dlg-title { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -0.015em; color: var(--green); }
+.dlg-title.xl { font-size: 36px; }
+.dlg-text { font-size: 16px; line-height: 1.45; color: var(--green-text); }
+.dlg-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 14px; }
+.dlg-text.warn { color: var(--brick); font-weight: 700; }
+dialog.modal .seg { width: 100%; margin-top: 6px; }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.win-eyebrow { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green-text); }
+.win-name { font-size: 28px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
+.win-score { font-size: 17px; color: var(--green-text); margin-top: 2px; }
+.win-stats { display: flex; width: 100%; margin-top: 14px; border-radius: 16px; background: var(--tonal); padding: 12px 0; }
+.win-stats > div:not(.ws-sep) { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px; }
+.ws-sep { width: 1.5px; background: var(--card-line); }
+.ws-name { max-width: 100%; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-num { font-size: 26px; font-weight: 700; color: var(--green); }
+.win-cap { font-size: 13px; color: var(--green-text); }
+
+dialog.sheet {
+  width: 100%; max-width: 480px; margin: auto auto 0; padding: 12px 20px calc(28px + env(safe-area-inset-bottom));
+  border: 0; border-radius: 28px 28px 0 0; background: var(--card); max-height: 100%;
+}
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--card-line); margin: 0 auto 16px; }
+.sheet .eyebrow { margin-bottom: 6px; }
+.opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 0; border: 0; border-top: 1.5px solid var(--line); background: transparent; text-align: left; cursor: pointer; }
+.opt-ico { width: 44px; height: 44px; border-radius: 50%; background: var(--tonal); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.opt-text { display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0; }
+.opt-title { font-size: 17px; font-weight: 700; }
+.opt-sub { font-size: 14px; color: var(--green-text); }
+.opt-go { flex-shrink: 0; color: var(--green-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: pop .16s ease-out; }
+  dialog.sheet[open] { animation: slide .2s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes slide { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
