@@ -29,36 +29,6 @@ quiero/
 
 Los archivos de `src/` son módulos de JavaScript (`import` / `export`). Por eso la app hay que abrirla desde un servidor (no con doble clic sobre `index.html`).
 
-## Probarla en tu compu
-
-```bash
-cd quiero
-python3 -m http.server 8000 --directory public
-```
-
-Abrí http://localhost:8000. Para probarla en el celular, entrá desde el mismo wifi a `http://IP-DE-TU-COMPU:8000`.
-(El modo sin internet y la instalación necesitan `https`, o `localhost`.)
-
-## Pruebas
-
-```bash
-npm install
-npx playwright install chromium
-npm test
-```
-
-Revisa el flujo completo (nueva partida, puntos, ganador, revancha, reiniciar, valores, señas) y que nada se salga de la pantalla en celulares chicos, medianos y en compu. Deja capturas en `tests/shots/`.
-
-## Publicarla (gratis)
-
-Se publica **solo la carpeta `public/`**. Los tres servicios dan `https` automáticamente:
-
-- **Netlify Drop**: entrás a https://app.netlify.com/drop y arrastrás la carpeta `public`. Sin cuenta queda protegida con una contraseña temporal; creá una cuenta gratis para reclamarla y que quede tuya.
-- **Cloudflare Pages**: conectás el repositorio, dejás vacío el comando de compilación y ponés `public` como carpeta de salida.
-- **GitHub Pages**: subís el proyecto a un repositorio (rama `main`) y en Settings → Pages elegís *Source: GitHub Actions*. El archivo `.github/workflows/pages.yml` ya está listo y publica `public/` con cada cambio.
-
-Una vez publicada, en el celular: menú del navegador → **Agregar a pantalla de inicio** (en iPhone: compartir → *Agregar a inicio*). Instalada, la partida guardada no se borra aunque pasen semanas sin abrirla.
-
 ## Qué tiene
 
 - Inicio, nueva partida, contador, ganador, menú de opciones, confirmaciones, valores de cartas y tantos, y señas.
@@ -67,9 +37,3 @@ Una vez publicada, en el celular: menú del navegador → **Agregar a pantalla d
 - El límite de puntos se puede cambiar durante la partida tocando "A 30 puntos", salvo que algún equipo ya haya llegado al nuevo límite.
 - Revancha: se mantienen nombres y tema, y suma una partida ganada al ganador. Reiniciar no toca las ganadas.
 - Se adapta a cualquier tamaño de pantalla, sin scroll horizontal.
-
-## Al hacer cambios
-
-Cuando modifiques algún archivo de `public/`, cambiá el número de `CACHE` en `public/sw.js` (por ejemplo `quiero-v6`), así los celulares que ya la tienen instalada reciben la versión nueva. Si agregás un archivo nuevo, sumalo también a la lista `SHELL` de ese archivo.
-
-Las tipografías (DM Sans y Fraunces) se cargan desde Google Fonts y quedan guardadas después de la primera visita. Si preferís que no dependa de ningún servicio externo, descargá los archivos de las fuentes, ponelos en `public/fonts/` y declaralos con `@font-face` en `public/styles/tokens.css`.
