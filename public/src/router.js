@@ -1,9 +1,10 @@
 /* Navegación entre pantallas con el hash de la dirección (#inicio, #partida, ...). */
 import { $, qsa } from './dom.js';
 
-const ROUTES = { '': 'home', inicio: 'home', nueva: 'setup', partida: 'game', valores: 'values', senas: 'senas' };
+const ROUTES = { '': 'home', inicio: 'home', nueva: 'setup', partida: 'game', valores: 'values', senas: 'senas', partidas: 'list' };
 const DEFAULT_COLOR = '#E7EFE3';
 
+// Cada pantalla se registra con: render(), guard() opcional, color() opcional, focusTitle.
 const screens = {};
 let navDepth = 0;
 const metaTheme = document.querySelector('meta[name="theme-color"]');

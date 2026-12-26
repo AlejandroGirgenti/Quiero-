@@ -35,7 +35,21 @@ let URL;
     const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     check('sin scroll horizontal: ' + label, o.sw <= o.iw, o.sw + ' vs ' + o.iw);
   };
-  const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('quiero:partida:v1') || 'null'));
+  // lo guardado: { activeId, games:[...] }; state() es la partida abierta
+  const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('quiero:partidas:v2') || 'null'));
+  const state = () => page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('quiero:partidas:v2') || 'null');
+    return d ? (d.games.find((g) => g.id === d.activeId) || null) : null;
+  });
+  const fakeGame = (id, a, b, pa, pb, limit, theme) => ({ id, names: [a, b], limit, theme, points: [pa, pb], wins: [0, 0], winner: null });
+  // la primera de la lista es la más reciente, la última la más vieja
+  const byAge = (games) => games.map((g, i) => Object.assign({}, g, { updatedAt: Date.now() - i * 60000 }));
+  // deja guardadas exactamente estas partidas (la primera queda abierta) y recarga
+  const seed = async (list) => {
+    const games = byAge(list);
+    await page.evaluate((g) => localStorage.setItem('quiero:partidas:v2', JSON.stringify({ v: 2, activeId: g[0].id, games: g })), games);
+    await page.reload();
+  };
 
   await page.goto(URL);
   await page.waitForSelector('#screen-home.active');
@@ -167,21 +181,16 @@ let URL;
   check('resumen continuar', (await page.textContent('#continue-sub')).includes('Los Pibes 0 – 0 Ellos · a 30'));
   await page.screenshot({ path: SH + '07-home-continue.png' });
 
-  // nueva partida con partida guardada -> confirmación
+  // nueva partida con otra guardada: se crea sin preguntar y la anterior se conserva
   await page.click('text=Nueva partida');
   await page.fill('#name-0', 'Juan');
   await page.click('[data-limit="15"]');
   await page.click('#btn-start');
-  await page.waitForSelector('#dlg-new[open]');
-  await page.waitForTimeout(400); await page.screenshot({ path: SH + '08-confirm-new.png' });
-  await page.click('#dlg-new [data-close]');
-  s = await state();
-  check('cancelar nueva conserva la partida', s.names[0] === 'Los Pibes');
-  await page.click('#btn-start');
-  await page.click('#new-yes');
   await page.waitForSelector('#screen-game.active');
   s = await state();
-  check('nueva partida reemplaza (limite 15, ganadas 0, papel)', s.names[0] === 'Juan' && s.limit === 15 && s.wins[0] === 0 && s.theme === 'papel');
+  let st = await store();
+  check('nueva partida se suma a la guardada (limite 15, ganadas 0, papel)', st.games.length === 2 && s.names[0] === 'Juan' && s.limit === 15 && s.wins[0] === 0 && s.theme === 'papel', JSON.stringify(st.games.map((g) => g.names[0])));
+  check('la partida anterior sigue intacta', st.games.some((g) => g.names[0] === 'Los Pibes' && g.wins[0] === 1 && g.theme === 'madera'));
   for (let k = 0; k < 9; k++) await plus(1).click();
   for (let k = 0; k < 8; k++) await plus(0).click();
   await page.screenshot({ path: SH + '09-game-papel-15.png' });
@@ -190,10 +199,119 @@ let URL;
   s = await state();
   check('a 15 termina en 15', s.winner === 0 && s.points[0] === 15);
   await page.waitForTimeout(400); await page.screenshot({ path: SH + '10-winner-15.png' });
-  // nueva partida desde ganador borra y va a setup
+  // nueva partida desde ganador borra solo esa partida y va a setup
   await page.click('#win-new');
   await page.waitForSelector('#screen-setup.active');
-  check('ganador > nueva partida borra la guardada', (await state()) === null);
+  st = await store();
+  check('ganador > nueva partida borra solo la terminada', st.games.length === 1 && st.games[0].names[0] === 'Los Pibes' && (await state()) === null, JSON.stringify(st.games.map((g) => g.names[0])));
+
+  // --- varias partidas: inicio, lista, eliminar, límite de 4
+  await page.fill('#name-0', 'Segunda');
+  await page.click('#btn-start');
+  await page.waitForSelector('#screen-game.active');
+  check('con 1 guardada y otra nueva hay 2', (await store()).games.length === 2);
+  await page.click('#screen-game [data-back]');
+  await page.waitForSelector('#screen-home.active');
+  check('2 partidas: aparece Partidas en curso', await page.locator('#btn-ongoing').isVisible());
+  check('2 partidas: se oculta Continuar partida', await page.locator('#btn-continue').isHidden());
+  check('Partidas en curso muestra la cantidad', (await page.textContent('#ongoing-count')) === '2');
+  const home2 = await page.evaluate(() => Array.from(document.querySelectorAll('.home-actions a')).filter((a) => a.offsetParent).map((a) => a.textContent.trim().split(/\s{2,}|\n/)[0].trim()));
+  check('Partidas en curso va debajo de Nueva partida', home2[0] === 'Nueva partida' && home2[1] === 'Partidas en curso', home2.join(' | '));
+  await page.screenshot({ path: SH + '16-home-varias.png' });
+
+  await page.click('#btn-ongoing');
+  await page.waitForSelector('#screen-list.active');
+  check('lista: 2 tarjetas', (await page.locator('.game-card').count()) === 2);
+  check('lista: contador 2 de 4', (await page.textContent('#list-count')) === '2 de 4 partidas guardadas');
+  check('lista: la más reciente primero', (await page.locator('.game-card').first().locator('.gl-name').first().textContent()) === 'Segunda');
+  await overflow('lista');
+  await page.screenshot({ path: SH + '17-lista.png' });
+
+  // entrar a una partida elegida (la más vieja) y volver a la lista
+  await page.locator('.game-open').nth(1).click();
+  await page.waitForSelector('#screen-game.active');
+  s = await state();
+  check('entrar a la partida elegida', s.names[0] === 'Los Pibes');
+  await plus(0).click();
+  await page.click('#screen-game [data-back]');
+  await page.waitForSelector('#screen-list.active');
+  check('volver de la partida lleva a la lista', true);
+  check('la partida que se jugó pasa al primer lugar', (await page.locator('.game-card').first().locator('.gl-name').first().textContent()) === 'Los Pibes');
+
+  // eliminar con confirmación
+  await page.locator('.game-del').first().click();
+  await page.waitForSelector('#dlg-delete[open]');
+  check('eliminar: el cuadro dice de cuál partida se trata', (await page.textContent('#delete-name')).includes('Los Pibes 1 – 0 Ellos'), await page.textContent('#delete-name'));
+  await page.waitForTimeout(300); await page.screenshot({ path: SH + '18-eliminar.png' });
+  await page.click('#dlg-delete [data-close]');
+  check('cancelar eliminar no borra', (await store()).games.length === 2);
+  await page.locator('.game-del').first().click();
+  await page.click('#delete-yes');
+  check('eliminar: queda 1 partida y se actualiza la lista', (await store()).games.length === 1 && (await page.locator('.game-card').count()) === 1);
+  await page.click('#screen-list [data-back]');
+  await page.waitForSelector('#screen-home.active');
+  check('con 1 partida vuelve Continuar partida', (await page.locator('#btn-continue').isVisible()) && (await page.locator('#btn-ongoing').isHidden()));
+
+  // eliminar la última: mensaje de sin partidas y el botón desaparece
+  await page.goto(URL + '#partidas');
+  await page.waitForSelector('#screen-list.active');
+  await page.locator('.game-del').first().click();
+  await page.click('#delete-yes');
+  check('sin partidas: se ve el mensaje', (await page.locator('#list-empty').isVisible()) && (await page.textContent('#list-empty')).includes('Sin partidas en curso'));
+  check('sin partidas: no hay tarjetas', (await page.locator('#list-content').isHidden()));
+  await page.screenshot({ path: SH + '19-sin-partidas.png' });
+  await page.click('#screen-list [data-back]');
+  await page.waitForSelector('#screen-home.active');
+  check('sin partidas: no hay Continuar ni Partidas en curso', (await page.locator('#btn-continue').isHidden()) && (await page.locator('#btn-ongoing').isHidden()));
+
+  // límite de 4: al empezar otra hay que reemplazar una
+  const four = [fakeGame('ga1', 'Los Pibes', 'Ellos', 17, 11, 30, 'papel'), fakeGame('gb2', 'Nosotros', 'Ellos', 8, 12, 15, 'madera'), fakeGame('gc3', 'Mauro y Facu', 'Los de enfrente', 26, 24, 30, 'papel'), fakeGame('gd4', 'Nosotros', 'Ellos', 5, 9, 30, 'madera')];
+  await seed(four);
+  await page.goto(URL + '#partidas');
+  await page.waitForSelector('#screen-list.active');
+  check('lista con 4 partidas', (await page.locator('.game-card').count()) === 4 && (await page.textContent('#list-count')) === '4 de 4 partidas guardadas');
+  await page.screenshot({ path: SH + '23-lista-4.png' });
+  await page.goto(URL + '#nueva');
+  await page.waitForSelector('#screen-setup.active');
+  await page.fill('#name-0', 'La Nueva');
+  await page.click('#btn-start');
+  await page.waitForSelector('#dlg-replace[open]');
+  check('con 4 guardadas pregunta cuál reemplazar', (await page.locator('#replace-list input').count()) === 4);
+  check('por defecto propone la más vieja', (await page.locator('#replace-list input:checked').getAttribute('value')) === 'gd4');
+  check('todavía no se creó nada', (await store()).games.length === 4);
+  await page.waitForTimeout(300); await page.screenshot({ path: SH + '24-reemplazar.png' });
+  await page.click('#dlg-replace [data-close]');
+  check('cancelar no cambia nada', (await store()).games.length === 4 && (await page.locator('#screen-setup.active').count()) === 1);
+  await page.click('#btn-start');
+  await page.waitForSelector('#dlg-replace[open]');
+  await page.locator('#replace-list input[value="gb2"]').check();
+  await page.click('#replace-yes');
+  await page.waitForSelector('#screen-game.active');
+  st = await store();
+  s = await state();
+  check('reemplazar: sigue habiendo 4, sin la elegida y con la nueva', st.games.length === 4 && !st.games.some((g) => g.id === 'gb2') && s.names[0] === 'La Nueva' && st.games.some((g) => g.id === 'ga1' && g.points[0] === 17), JSON.stringify(st.games.map((g) => g.names[0])));
+  // no se puede pasar de 4 por ningún camino
+  await page.goto(URL + '#nueva');
+  await page.click('#btn-start');
+  await page.waitForSelector('#dlg-replace[open]');
+  check('otra vez pide reemplazar (nunca más de 4)', (await store()).games.length === 4);
+  await page.click('#dlg-replace [data-close]');
+
+  // migración de la partida guardada por la versión anterior
+  await page.evaluate(() => {
+    localStorage.removeItem('quiero:partidas:v2');
+    localStorage.setItem('quiero:partida:v1', JSON.stringify({ v: 1, names: ['Viejos', 'Rivales'], limit: 30, theme: 'papel', points: [20, 14], wins: [2, 1], winner: null }));
+  });
+  await page.goto(URL + '?m=' + Date.now());
+  await page.waitForSelector('#screen-home.active');
+  st = await store();
+  check('migración: la partida vieja pasa a la lista', st.games.length === 1 && st.games[0].names[0] === 'Viejos' && st.games[0].wins[0] === 2 && st.games[0].points[0] === 20, JSON.stringify(st));
+  check('migración: se borra el formato viejo', (await page.evaluate(() => localStorage.getItem('quiero:partida:v1'))) === null);
+  check('migración: aparece Continuar partida', (await page.textContent('#continue-sub')).includes('Viejos 20 – 14 Rivales'));
+  await page.click('#btn-continue');
+  await page.waitForSelector('#screen-game.active');
+  check('migración: Continuar abre esa partida', (await state()).names[0] === 'Viejos');
+  await page.evaluate(() => localStorage.removeItem('quiero:partidas:v2'));
 
   // valores
   await page.goto(URL + '#valores');
@@ -230,7 +348,10 @@ let URL;
   for (const [w, h] of [[360, 640], [320, 568], [412, 915], [1280, 800]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(URL);
-    await page.evaluate(() => localStorage.setItem('quiero:partida:v1', JSON.stringify({ v: 1, names: ['Nosotros muy largos', 'Ellos'], limit: 30, theme: 'papel', points: [17, 11], wins: [1, 0], winner: null })));
+    await page.evaluate(() => {
+      localStorage.removeItem('quiero:partidas:v2');
+      localStorage.setItem('quiero:partida:v1', JSON.stringify({ v: 1, names: ['Nosotros muy largos', 'Ellos'], limit: 30, theme: 'papel', points: [17, 11], wins: [1, 0], winner: null }));
+    });
     await page.goto(URL + '?t=' + Date.now() + '#partida');
     await page.waitForSelector('#screen-game.active');
     await overflow('game ' + w + 'x' + h);
@@ -254,6 +375,22 @@ let URL;
     await page.goto(URL + '#nueva');
     await overflow('setup ' + w + 'x' + h);
     await page.screenshot({ path: SH + '21-setup-' + w + 'x' + h + '.png' });
+    // lista con 4 partidas (nombres largos) y cuadro de reemplazo
+    await page.evaluate((g) => localStorage.setItem('quiero:partidas:v2', JSON.stringify({ v: 2, activeId: g[0].id, games: g })), byAge([
+      fakeGame('ga1', 'Los Pibes de la esquina', 'Ellos', 17, 11, 30, 'papel'), fakeGame('gb2', 'Nosotros', 'Ellos', 8, 12, 15, 'madera'),
+      fakeGame('gc3', 'Mauro y Facu', 'Los de enfrente', 26, 24, 30, 'papel'), fakeGame('gd4', 'Nosotros', 'Ellos', 5, 9, 30, 'madera')]));
+    await page.goto(URL + '?l=' + Date.now() + '#partidas');
+    await page.waitForSelector('#screen-list.active');
+    await overflow('lista ' + w + 'x' + h);
+    await page.screenshot({ path: SH + '25-lista-' + w + 'x' + h + '.png', fullPage: true });
+    await page.goto(URL + '#nueva');
+    await page.click('#btn-start');
+    await page.waitForSelector('#dlg-replace[open]');
+    await page.waitForTimeout(300);
+    const box = await page.evaluate(() => { const r = document.getElementById('dlg-replace').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: innerWidth, h: innerHeight }; });
+    check('cuadro de reemplazo entra en la pantalla ' + w + 'x' + h, box.l >= 0 && box.r <= box.w && box.t >= 0 && box.b <= box.h, JSON.stringify(box));
+    await page.screenshot({ path: SH + '26-reemplazar-' + w + 'x' + h + '.png' });
+    await page.keyboard.press('Escape');
   }
 
   check('sin errores de JS', errors.length === 0, errors.join(' | '));

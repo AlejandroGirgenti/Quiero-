@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="styles/setup.css">
 <link rel="stylesheet" href="styles/values.css">
 <link rel="stylesheet" href="styles/senas.css">
+<link rel="stylesheet" href="styles/list.css">
 <link rel="stylesheet" href="styles/game.css">
 <link rel="stylesheet" href="styles/dialogs.css">
 </head>
@@ -67,6 +68,13 @@
             <span class="cont-sub" id="continue-sub"></span>
           </span>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+        </a>
+        <a id="btn-ongoing" class="btn btn-continue" href="#partidas" hidden>
+          <span class="cont-text">
+            <span class="cont-title">Partidas en curso</span>
+            <span class="cont-sub">Entrá a la que quieras seguir</span>
+          </span>
+          <span class="count-badge" id="ongoing-count" aria-hidden="true">2</span>
         </a>
         <a class="btn btn-tonal" href="#valores">
           Valores · cartas y tantos
@@ -185,6 +193,39 @@
     </div>
   </section>
 
+  <!-- ============ PARTIDAS EN CURSO ============ -->
+  <section id="screen-list" class="screen page-screen" data-title="Partidas en curso · Quiero!" aria-labelledby="list-title">
+    <div class="page">
+      <div class="page-head">
+        <button type="button" class="back" data-back aria-label="Volver al inicio">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 class="display sm list-title" id="list-title" tabindex="-1">Partidas en curso</h1>
+      </div>
+
+      <div id="list-content">
+        <div class="list-count-row">
+          <p id="list-count"></p>
+          <span class="pips" id="list-pips" role="img"></span>
+        </div>
+        <div class="games" id="games-list"></div>
+        <p class="note list-note">Podés guardar hasta 4 partidas. Las más recientes aparecen primero.</p>
+      </div>
+
+      <div class="empty" id="list-empty" hidden>
+        <div class="empty-ico" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 9"><path d="M8 8H44M44 8V44M44 44H8M8 44V8M8 44L44 8"/></svg>
+        </div>
+        <h2 class="empty-title">Sin partidas en curso</h2>
+        <p class="empty-text">Cuando empieces una partida, la vas a encontrar acá.</p>
+        <a class="btn btn-primary" href="#nueva">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nueva partida
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ VALORES ============ -->
   <section id="screen-values" class="screen page-screen" data-title="Valores · Quiero!" aria-labelledby="values-title">
     <div class="page">
@@ -287,12 +328,26 @@
   </div>
 </dialog>
 
-<dialog id="dlg-new" class="modal" aria-labelledby="new-title">
-  <div class="dlg-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
-  <h2 class="dlg-title" id="new-title">¿Empezar una nueva partida?</h2>
-  <p class="dlg-text">Se borra la partida guardada, con sus puntos y sus partidas ganadas. No se puede recuperar.</p>
+<dialog id="dlg-delete" class="modal" aria-labelledby="delete-title">
+  <div class="dlg-ico danger"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+  <h2 class="dlg-title" id="delete-title">¿Eliminar esta partida?</h2>
+  <div class="dlg-summary">
+    <div class="sum-title" id="delete-name"></div>
+    <div class="sum-meta" id="delete-meta"></div>
+  </div>
+  <p class="dlg-text">Se borra con sus puntos y sus partidas ganadas. No se puede recuperar.</p>
   <div class="dlg-actions">
-    <button type="button" class="btn btn-danger" id="new-yes">Sí, empezar nueva</button>
+    <button type="button" class="btn btn-danger" id="delete-yes">Sí, eliminar</button>
+    <button type="button" class="btn btn-outline" data-close>Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-replace" class="modal wide" aria-labelledby="replace-title">
+  <h2 class="dlg-title" id="replace-title">Ya tenés 4 partidas</h2>
+  <p class="dlg-text sm">Elegí cuál reemplazar con la nueva. Se borra con sus puntos y partidas ganadas.</p>
+  <div class="op-list" id="replace-list" role="radiogroup" aria-label="Partida a reemplazar"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-danger" id="replace-yes">Eliminar esa y empezar</button>
     <button type="button" class="btn btn-outline" data-close>Cancelar</button>
   </div>
 </dialog>

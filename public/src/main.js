@@ -2,7 +2,8 @@
 import { $ } from './dom.js';
 import { registerScreen, goBack, startRouter } from './router.js';
 import { registerServiceWorker } from './pwa.js';
-import { renderHome } from './screens/home.js';
+import { renderHome, initHome } from './screens/home.js';
+import { renderList, initList } from './screens/list.js';
 import { renderSetup, initSetup } from './screens/setup.js';
 import { gameScreen, initGame } from './screens/game.js';
 import { renderValues, initValues } from './screens/values.js';
@@ -13,7 +14,10 @@ registerScreen('setup', { render: renderSetup });
 registerScreen('game', gameScreen);
 registerScreen('values', { render: renderValues });
 registerScreen('senas', { render: renderSenas });
+registerScreen('list', { render: renderList });
 
+initHome();
+initList();
 initSetup();
 initGame();
 initValues();

@@ -14,6 +14,21 @@ dialog.modal[open] { display: flex; flex-direction: column; align-items: center;
 .dlg-text { font-size: 16px; line-height: 1.45; color: var(--green-text); }
 .dlg-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 14px; }
 .dlg-text.warn { color: var(--brick); font-weight: 700; }
+.dlg-text.sm { font-size: 15px; }
+.dlg-ico.danger { background: #F4E1DC; color: var(--brick); }
+.dlg-summary { width: 100%; box-sizing: border-box; padding: 10px 14px; margin-top: 4px; border-radius: 14px; background: var(--tonal); text-align: left; }
+.sum-title { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.sum-meta { margin-top: 2px; font-size: 13px; color: var(--green-text); }
+
+/* cuadro con lista para elegir (reemplazar una partida) */
+dialog.modal.wide { width: calc(100% - 32px); max-width: 360px; padding: 24px 20px 20px; gap: 8px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.op-list { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 6px; }
+label.op { display: flex; align-items: center; gap: 12px; min-height: 62px; box-sizing: border-box; padding: 8px 14px; border-radius: 14px; border: 2px solid transparent; background: var(--tonal); cursor: pointer; text-align: left; }
+label.op:has(input:checked) { border-color: var(--green); background: var(--card); box-shadow: 0 0 0 1px var(--green) inset; }
+label.op input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--green); }
+.op-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.op-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.op-meta { font-size: 13px; color: var(--green-text); }
 dialog.modal .seg { width: 100%; margin-top: 6px; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
 .win-eyebrow { margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green-text); }

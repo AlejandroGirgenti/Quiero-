@@ -1,0 +1,28 @@
+/* ===== partidas en curso ===== */
+.count-badge { display: flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 8px; box-sizing: border-box; border-radius: 18px; background: var(--green); color: var(--cream); font-size: 18px; font-weight: 700; flex-shrink: 0; }
+
+.display.list-title { font-size: 30px; }
+.list-count-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 12px; }
+.list-count-row p { font-size: 14px; color: var(--green-text); }
+.pips { display: flex; gap: 5px; }
+.pip { width: 9px; height: 9px; border-radius: 50%; background: var(--card-line); }
+.pip.on { background: var(--green); }
+.list-note { margin: 18px 4px 0; font-size: 13px; line-height: 1.45; }
+
+.games { display: flex; flex-direction: column; gap: 10px; }
+.game-card { display: flex; align-items: center; gap: 8px; min-height: 88px; padding: 8px 10px 8px 8px; box-sizing: border-box; background: var(--card); border-radius: 18px; }
+.game-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 0; border: 0; background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.swatch { width: 48px; height: 60px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.swatch.papel { color: var(--green); border: 1.5px solid var(--card-line); background: repeating-linear-gradient(to bottom, transparent 0 9px, rgba(94, 138, 190, .45) 9px 10px), #F7F4E8; }
+.swatch.madera { color: #EBD9B4; border: 1.5px solid #3E2615; background: repeating-linear-gradient(to bottom, transparent 0 7px, rgba(255, 255, 255, .07) 7px 8px), #5F3C23; }
+.game-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.game-line { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.gl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-meta { margin-top: 2px; font-size: 13px; color: var(--green-text); }
+.game-del { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tonal); color: var(--brick); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 12px 60px; }
+.empty-ico { width: 96px; height: 96px; border-radius: 50%; background: var(--seg); color: rgba(31, 77, 58, .55); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.empty-title { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -0.015em; color: var(--green); }
+.empty-text { font-size: 17px; line-height: 1.45; color: var(--green-text); max-width: 270px; }
+.empty .btn { width: auto; padding: 0 28px; margin-top: 16px; }

@@ -1,12 +1,14 @@
 /* Pantalla de nueva partida: nombres, puntos y tema. */
-import { $, qsa } from '../dom.js';
+import { $, el, qsa } from '../dom.js';
 import { DEFAULT_NAMES } from '../data.js';
-import { getGame, setGame } from '../state.js';
+import { getGames, addGame, replaceGame } from '../state.js';
+import { canAddGame } from '../rules.js';
+import { gameTitle, gameMeta } from '../format.js';
 import { go } from '../router.js';
 import { previewSVG } from '../marks.js';
 
 let config = { limit: 30, theme: 'papel' };
-let pendingConfig = null; // lo que se va a crear si el usuario confirma que borra la partida guardada
+let pendingConfig = null; // la partida a crear cuando se elige cuál reemplazar
 
 export function renderSetup() {
   $('name-0').value = DEFAULT_NAMES[0];
@@ -33,14 +35,37 @@ function readConfig() {
 }
 
 function begin(c) {
-  setGame({ v: 1, names: c.names, limit: c.limit, theme: c.theme, points: [0, 0], wins: [0, 0], winner: null });
+  if (!addGame(c)) return;
   go('#partida', true);
 }
 
 function startPressed() {
   const c = readConfig();
-  if (getGame()) { pendingConfig = c; $('dlg-new').showModal(); }
-  else begin(c);
+  if (canAddGame(getGames().length)) begin(c);
+  else openReplace(c);
+}
+
+// Ya hay el máximo de partidas: se elige cuál reemplazar (por defecto, la que hace más que no se juega).
+function openReplace(c) {
+  pendingConfig = c;
+  const games = getGames();
+  const list = $('replace-list');
+  list.textContent = '';
+  games.forEach((game, i) => {
+    const row = el('label', 'op');
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.name = 'reemplazo';
+    radio.value = game.id;
+    radio.checked = i === games.length - 1;
+    const text = el('span', 'op-text');
+    text.appendChild(el('span', 'op-name', gameTitle(game)));
+    text.appendChild(el('span', 'op-meta', gameMeta(game)));
+    row.appendChild(radio);
+    row.appendChild(text);
+    list.appendChild(row);
+  });
+  $('dlg-replace').showModal();
 }
 
 export function initSetup() {
@@ -60,8 +85,10 @@ export function initSetup() {
   });
 
   $('btn-start').addEventListener('click', startPressed);
-  $('new-yes').addEventListener('click', () => {
-    $('dlg-new').close();
-    begin(pendingConfig || readConfig());
+  $('replace-yes').addEventListener('click', () => {
+    const chosen = document.querySelector('#replace-list input:checked');
+    if (!chosen || !pendingConfig) return;
+    $('dlg-replace').close();
+    if (replaceGame(chosen.value, pendingConfig)) go('#partida', true);
   });
 }

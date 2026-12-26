@@ -42,8 +42,7 @@
 .pill { font-size: 12px; font-weight: 700; background: var(--pill-bg); color: var(--pill-fg); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 
 .g-body { display: flex; gap: 4px; width: 100%; flex: 1; min-height: 0; }
-
-/* controles */
+/* los botones van en el centro de la pantalla, a los lados de la raya central: Nosotros a la izquierda, Ellos a la derecha */
 .g-col[data-team="0"] .g-body { flex-direction: row-reverse; padding-right: 10px; }
 .g-col[data-team="1"] .g-body { padding-left: 10px; }
 .g-ctrl { width: 52px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }

@@ -25,7 +25,7 @@ function squareSVG(theme, n, y) {
 
   if (theme === 'papel') {
     const d = SEG.slice(0, n).join('');
-    // lápiz grueso
+    // doble trazo apenas corrido: efecto de lápiz grueso
     return out +
       '<g class="pencil2"><path transform="translate(13.2 ' + (y + 0.7) + ')" d="' + d + '"/></g>' +
       '<g class="pencil"><path' + tr + ' d="' + d + '"/></g>';

@@ -1,4 +1,5 @@
-var CACHE = 'quiero-v5';
+/* Service worker: deja la app funcionando sin internet. */
+var CACHE = 'quiero-v6';
 var SHELL = [
   './',
   'index.html',
@@ -9,6 +10,7 @@ var SHELL = [
   'styles/setup.css',
   'styles/values.css',
   'styles/senas.css',
+  'styles/list.css',
   'styles/game.css',
   'styles/dialogs.css',
   'src/main.js',
@@ -16,6 +18,7 @@ var SHELL = [
   'src/data.js',
   'src/state.js',
   'src/rules.js',
+  'src/format.js',
   'src/marks.js',
   'src/router.js',
   'src/pwa.js',
@@ -24,6 +27,7 @@ var SHELL = [
   'src/screens/game.js',
   'src/screens/values.js',
   'src/screens/senas.js',
+  'src/screens/list.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',
@@ -50,6 +54,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
 
+  // Tipografías: se guardan la primera vez y se actualizan en segundo plano.
   if (FONT_HOSTS.indexOf(url.hostname) !== -1) {
     e.respondWith(
       caches.open(CACHE).then(function (c) {
@@ -64,6 +69,7 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin !== self.location.origin) return;
 
+  // Archivos de la app: primero la copia guardada, y se refresca si hay red.
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(req).then(function (res) {
